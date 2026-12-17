@@ -38,7 +38,7 @@ afterEvaluate {
         publications {
             create<MavenPublication>("release") {
                 from(components["release"])
-                groupId = "com.github.msnilsen"
+                groupId = "com.github.jangiduday000-netizen"
                 artifactId = "openwakeword-android"
                 version = findProperty("VERSION_NAME")?.toString() ?: "0.1.0"
 
