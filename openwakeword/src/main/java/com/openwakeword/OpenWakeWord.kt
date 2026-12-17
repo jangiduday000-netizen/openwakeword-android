@@ -168,29 +168,43 @@ class OpenWakeWord private constructor(
      * The [listener] is called on the **main thread** each time the wake word is detected.
      * Requires `RECORD_AUDIO` permission.
      */
-    fun start(listener: OnDetectionListener) {
-        if (isRunning) return
-        this.listener = listener
-        isRunning = true
+    
+fun start(listener: OnDetectionListener) {
+    if (isRunning) return
 
-        processingThread = Thread({
-            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO)
+    this.listener = listener
+    isRunning = true
+
+    processingThread = Thread(
+        Runnable {
+            android.os.Process.setThreadPriority(
+                android.os.Process.THREAD_PRIORITY_AUDIO
+            )
+
             try {
                 if (melSpecSession == null) initModels()
                 initBuffers()
+
                 if (!initAudioRecord()) {
-                    Log.e(TAG, "Failed to initialize AudioRecord – missing RECORD_AUDIO permission?")
-                    return@Thread
+                    Log.e(TAG, "Failed to initialize AudioRecord")
+                } else {
+                    audioLoop()
                 }
-                audioLoop()
+
             } catch (e: Exception) {
                 Log.e(TAG, "Error in processing thread", e)
+
             } finally {
                 releaseAudioRecord()
+                isRunning = false
             }
-        }, "OpenWakeWord")
-        processingThread?.start()
-    }
+        },
+        "OpenWakeWord"
+    )
+
+    processingThread?.start()
+}
+
 
     /** Stop listening. Can be restarted with [start]. */
     fun stop() {
