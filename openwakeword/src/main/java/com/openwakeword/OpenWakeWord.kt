@@ -185,10 +185,13 @@ class OpenWakeWord private constructor(
                 audioLoop()
             } catch (e: Exception) {
                 Log.e(TAG, "Error in processing thread", e)
-            } finally {
-                releaseAudioRecord()
+            finally {
+    releaseAudioRecord()
+    isRunning = false
             }
-        }, "OpenWakeWord")
+    
+        
+    }, "OpenWakeWord")
         processingThread?.start()
     }
 
